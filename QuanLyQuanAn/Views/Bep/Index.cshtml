@@ -1,0 +1,398 @@
+﻿@{
+    ViewBag.Title = "Giao Diện Bếp";
+    Layout = "_Layout";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    .container {
+    max-width: 100% !important;
+    padding-left: 30px !important;
+    padding-right: 30px !important;
+    }
+
+    body {
+    background: #fcfbfa;
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    }
+
+    .container-fluid {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 20px 0;
+    }
+
+    .header-bep {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    }
+
+    .header-title h2 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 1.8rem;
+    font-weight: bold;
+    }
+
+    .header-title span {
+    color: #64748b;
+    font-size: 0.9rem;
+    }
+
+    .clock-box {
+    background: #fefce8;
+    color: #dda20a;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    border: 1px solid #f6c23e;
+    }
+
+    .top-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+    }
+
+    .card-top {
+    padding: 20px;
+    border-radius: 12px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .card-top .info {
+    display: flex;
+    flex-direction: column;
+    }
+
+    .card-top .title {
+    font-size: 0.95rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+    }
+
+    .card-top .value {
+    font-size: 2.2rem;
+    font-weight: bold;
+    }
+
+    .card-top i {
+    font-size: 3rem;
+    opacity: 0.4;
+    }
+
+    .bg-red {
+    background: linear-gradient(45deg, #e74a3b, #be2617);
+    }
+
+    .bg-blue {
+    background: linear-gradient(45deg, #4e73df, #224abe);
+    }
+
+    .bg-green {
+    background: linear-gradient(45deg, #1cc88a, #13855c);
+    }
+
+    .bg-orange {
+    background: linear-gradient(45deg, #f6c23e, #dda20a);
+    }
+
+    .filter-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    background: white;
+    padding: 10px;
+    border-radius: 12px;
+    }
+
+    .btn-filter {
+    border: 1px solid #e3e6f0;
+    background: white;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #5a5c69;
+    transition: 0.2s;
+    }
+
+    .btn-filter.active {
+    background: #f6c23e;
+    color: white;
+    border-color: #f6c23e;
+    }
+
+    .filter-count {
+    background: #eaecf4;
+    color: #333;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 5px;
+    }
+
+    .table-responsive {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+    overflow: hidden;
+    border: 1px solid #eaeaea;
+    margin-bottom: 30px;
+    }
+
+    .table-luxury {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    }
+
+    .table-luxury thead {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    color: #d4af37;
+    }
+
+    .table-luxury th {
+    padding: 15px 20px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    }
+
+    .table-luxury td {
+    padding: 12px 20px;
+    border-bottom: 1px dashed #e2e8f0;
+    color: #334155;
+    vertical-align: middle;
+    }
+
+    /* Hiệu ứng màu nền nhẹ cho từng dòng để dễ phân biệt */
+    .table-luxury tbody tr:nth-child(even) {
+    background: #fafafa;
+    }
+
+    .table-luxury tbody tr:hover {
+    background: #f1f5f9;
+    }
+
+    .btn-action {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    text-align: center;
+    font-size: 0.85rem;
+    transition: 0.2s;
+    width: 100%;
+    }
+
+    .btn-action:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+    }
+
+    .btn-start {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    box-shadow: 0 4px 10px rgba(30,60,114,0.3);
+    }
+
+    .btn-finish {
+    background: linear-gradient(135deg, #1e5631, #143820);
+    box-shadow: 0 4px 10px rgba(30,86,49,0.3);
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="header-bep">
+        <div class="header-title">
+            <h2>Giao Diện Bếp (Quản lý theo Từng Món)</h2>
+            <span>Cái Bếp Vui VẺ</span>
+        </div>
+
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <div class="clock-box">
+                <i class="fa fa-clock"></i> <span id="currentTime">--:--:--</span>
+            </div>
+            <a href="/Auth/Logout" style="background-color: #e74a3b; color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; box-shadow: 0 4px 10px rgba(231, 74, 59, 0.2);">
+                <i class="fa fa-sign-out-alt"></i> Đăng Xuất
+            </a>
+        </div>
+    </div>
+
+    <div class="top-cards">
+        <div class="card-top bg-red">
+            <div class="info">
+                <span class="title">Món Chờ Nấu</span>
+                <span class="value" id="countMoi">0</span>
+            </div>
+            <i class="fa fa-exclamation-circle"></i>
+        </div>
+        <div class="card-top bg-blue">
+            <div class="info">
+                <span class="title">Món Đang Nấu</span>
+                <span class="value" id="countDangLam">0</span>
+            </div>
+            <i class="fa fa-fire-burner"></i>
+        </div>
+        <div class="card-top bg-green">
+            <div class="info">
+                <span class="title">Món Đã Xong</span>
+                <span class="value" id="countHoanThanh">0</span>
+            </div>
+            <i class="fa fa-check-circle"></i>
+        </div>
+        <div class="card-top bg-orange">
+            <div class="info">
+                <span class="title">Tổng Món</span>
+                <span class="value" id="countTong">0</span>
+            </div>
+            <i class="fa fa-list-ul"></i>
+        </div>
+    </div>
+
+    <div class="filter-group">
+        <button class="btn-filter active" onclick="locMon('TatCa')">Tất cả</button>
+        <button class="btn-filter" onclick="locMon('Moi')">Chờ nấu <span class="filter-count" id="badgeMoi">0</span></button>
+        <button class="btn-filter" onclick="locMon('DangLam')">Đang nấu <span class="filter-count" id="badgeDangLam">0</span></button>
+        <button class="btn-filter" onclick="locMon('Xong')">Đã xong <span class="filter-count" id="badgeHoanThanh">0</span></button>
+
+        <button class="btn-filter" onclick="locMon('DaPhucVu')">Đã bưng <span class="filter-count" id="badgeDaPhucVu">0</span></button>
+
+        <a href="/MonAn/Index" class="btn-filter" style="background: #4e73df; color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fa fa-utensils"></i> Quản Lý Món Ăn
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-luxury">
+            <thead>
+                <tr>
+                    <th style="width: 5%; text-align: center;">STT</th>
+                    <th style="width: 15%;">Bàn (Đơn)</th>
+                    <th style="width: 25%;">Tên Món</th>
+                    <th style="width: 10%; text-align: center;">SL</th>
+                    <th style="width: 15%;">Tình Trạng</th>
+                    <th style="width: 10%; text-align: center;">Chờ</th>
+                    <th style="width: 20%; text-align: center;">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody id="kitchenContainer">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    setInterval(() => {
+    document.getElementById('currentTime').innerText = new Date().toLocaleTimeString('vi-VN');
+    }, 1000);
+
+    function locMon(trangThai) {
+    $('.btn-filter').removeClass('active');
+    $(event.target).closest('.btn-filter').addClass('active');
+
+    if (trangThai === 'TatCa') {
+    $('.order-row').show();
+    } else {
+    $('.order-row').hide();
+    $('.order-row[data-status="' + trangThai + '"]').show();
+    }
+    }
+
+    function capNhatMon(maDonHang, maMon, trangThaiMoi) {
+    $.post("/Bep/CapNhatTrangThaiMon", { maDonHang: maDonHang, maMon: maMon, trangThai: trangThaiMoi }, function (res) {
+    if (res.success) fetchKitchenData();
+    else Swal.fire('Lỗi', res.message, 'error');
+    });
+    }
+
+    function fetchKitchenData() {
+    $.get('/Bep/GetData', function(res) {
+    $('#countMoi, #badgeMoi').text(res.soMonMoi);
+    $('#countDangLam, #badgeDangLam').text(res.soMonDangLam);
+    $('#countHoanThanh, #badgeHoanThanh').text(res.soMonHoanThanh);
+    $('#countTong').text(res.tongMon);
+
+    // Tự động đếm số lượng món "Đã bưng" từ dữ liệu trả về
+    let soMonDaPhucVu = res.dsMon.filter(m => m.trangThaiMon === "DaPhucVu").length;
+    $('#badgeDaPhucVu').text(soMonDaPhucVu);
+
+    let html = '';
+    let stt = 1;
+
+    res.dsMon.forEach(mon => {
+    let ttMon = mon.trangThaiMon;
+    let textTtMon = "";
+    let badgeBg = "";
+    let badgeColor = "";
+
+    // Cập nhật logic màu sắc cho 4 trạng thái
+    if (ttMon === "Moi") {
+    textTtMon = "CHỜ NẤU"; badgeBg = "#fce4e4"; badgeColor = "#c0392b";
+    } else if (ttMon === "DangLam") {
+    textTtMon = "ĐANG NẤU"; badgeBg = "#e4e8fc"; badgeColor = "#1e3c72";
+    } else if (ttMon === "Xong") {
+    textTtMon = "ĐÃ XONG"; badgeBg = "#e6fcf0"; badgeColor = "#1e5631";
+    } else if (ttMon === "DaPhucVu") {
+    textTtMon = "ĐÃ BƯNG"; badgeBg = "#e2e8f0"; badgeColor = "#475569"; // Màu xám ghi lịch sử
+    }
+
+    let btnHtml = '';
+    if (ttMon === "Moi") {
+    btnHtml = `<button class="btn-action btn-start" onclick="capNhatMon(${mon.maDonHang}, ${mon.maMon}, 'DangLam')"><i class="fa fa-fire"></i> Nấu Món Này</button>`;
+    } else if (ttMon === "DangLam") {
+    btnHtml = `<button class="btn-action btn-finish" onclick="capNhatMon(${mon.maDonHang}, ${mon.maMon}, 'Xong')"><i class="fa fa-check"></i> Xong Món Này</button>`;
+    } else if (ttMon === "Xong") {
+    btnHtml = `<span style="color: #166534; font-weight: bold;"><i class="fa fa-bell"></i> Chờ bồi bàn bưng</span>`;
+    } else if (ttMon === "DaPhucVu") {
+    btnHtml = `<span style="color: #64748b; font-weight: bold;"><i class="fa fa-check-double"></i> Đã lên bàn</span>`;
+    }
+
+    html += `<tr class="order-row" data-status="${ttMon}">
+    <td style="text-align: center; font-weight: bold; color: #94a3b8;">#${stt++}</td>
+    <td>
+    <div style="font-weight: 800; color: #1e293b;">Bàn ${mon.tenBan}</div>
+    <div style="font-size: 0.85rem; color: #64748b;">Đơn #${mon.maDonHang}</div>
+    </td>
+    <td><span style="font-weight: 700; color: #334155; font-size: 1.05rem;">${mon.tenMon}</span></td>
+    <td style="text-align: center;"><span style="color: #d4af37; font-size: 1.1rem; font-weight: 900;">${mon.soLuong}</span></td>
+    <td>
+    <span style="background: ${badgeBg}; color: ${badgeColor}; padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
+    ${textTtMon}
+    </span>
+    </td>
+    <td style="text-align: center; color: #c0392b; font-weight: bold;"><i class="far fa-clock"></i> ${mon.phutCho} p</td>
+    <td style="text-align: center;">${btnHtml}</td>
+    </tr>`;
+    });
+
+    $('#kitchenContainer').html(html);
+
+    let activeFilter = $('.btn-filter.active').attr('onclick');
+    if (activeFilter) {
+    let statusMatch = activeFilter.match(/'([^']+)'/);
+    if (statusMatch && statusMatch[1] !== 'TatCa') {
+    $('.order-row').hide();
+    $('.order-row[data-status="' + statusMatch[1] + '"]').show();
+    }
+    }
+    });
+    }
+
+    fetchKitchenData();
+    setInterval(fetchKitchenData, 3000);
+</script>

@@ -1,0 +1,456 @@
+﻿@model List<Ban>
+@{
+    ViewBag.Title = "Bồi Bàn";
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+    .container {
+        max-width: 100% !important;
+        padding-left: 30px !important;
+        padding-right: 30px !important;
+    }
+
+    body {
+        background: #f5f6fa;
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+    }
+
+    .container-fluid {
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 20px 0;
+    }
+
+    /* ĐÃ CHIA LẠI THÀNH 5 CỘT CHO 5 THẺ */
+    .top-cards {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .card-top {
+        padding: 18px;
+        border-radius: 12px;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .bg-blue {
+        background: linear-gradient(45deg, #4e73df, #224abe);
+    }
+
+    .bg-green {
+        background: linear-gradient(45deg, #1cc88a, #13855c);
+    }
+
+    .bg-orange {
+        background: linear-gradient(45deg, #f6c23e, #dda20a);
+    }
+
+    .bg-purple {
+        background: linear-gradient(45deg, #6f42c1, #4e2a84);
+    }
+    /* MÀU MỚI: MÀU ĐEN THÔNG BÁO */
+    .bg-black {
+        background: linear-gradient(45deg, #1a1c23, #434343);
+        border: 2px solid #333;
+    }
+
+    .main-wrapper {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+    }
+
+    .tables-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .tables-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+        padding: 15px 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    }
+
+        .tables-header h3 {
+            margin: 0;
+            color: #3a3b45;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+    .tables-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    }
+
+    .table-card {
+        position: relative;
+        height: 140px;
+        border-radius: 15px;
+        border: 2px solid #f1f2f6;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: 0.3s;
+        background: #fff;
+    }
+
+        .table-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .table-card.selected {
+            border: 3px solid #4e73df;
+            background: #f8f9fc;
+        }
+
+    .table-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        gap: 5px;
+        opacity: 0;
+        transition: 0.3s;
+    }
+
+    .table-card:hover .table-actions {
+        opacity: 1;
+    }
+
+    .btn-action-small {
+        background: rgba(0,0,0,0.05);
+        border: none;
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #858796;
+        transition: 0.2s;
+    }
+
+        .btn-action-small:hover {
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+    .btn-edit:hover {
+        color: #4e73df;
+    }
+
+    .btn-delete:hover {
+        color: #e74a3b;
+    }
+
+    .table-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    .status-free {
+        color: #4e73df;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .status-busy {
+        color: #1cc88a;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .status-waiting {
+        color: #f6c23e;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .alert-black-text {
+        color: #1a1c23 !important;
+        font-weight: 900 !important;
+    }
+
+    .order-sidebar {
+        width: 500px;
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        position: sticky;
+        top: 20px;
+    }
+
+    .btn-custom {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-blue {
+        background: #4e73df;
+    }
+
+    .btn-custom:hover {
+        opacity: 0.9;
+        transform: scale(1.02);
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="top-cards">
+        <div class="card-top bg-blue">Bàn trống: @Model.Count(x => x.TrangThai == "Trong")</div>
+        <div class="card-top bg-green">Đang phục vụ: @Model.Count(x => x.TrangThai == "DangPhucVu")</div>
+        <div class="card-top bg-orange">Chờ dọn: @Model.Count(x => x.TrangThai == "Cho")</div>
+
+        <div class="card-top bg-black">
+            <i style="margin-right: 5px; color: #ffeb3b;"></i> Thông Báo Bàn: <span id="soBanCoMonXong">0</span>
+        </div>
+
+        <div class="card-top bg-purple">Tổng bàn: @Model.Count</div>
+    </div>
+
+    <div class="main-wrapper">
+
+        <div class="tables-section">
+            <div class="tables-header">
+                <h3>Sơ Đồ Bàn</h3>
+
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn-custom btn-blue" style="padding: 8px 16px; font-size: 0.9rem; flex: none;" onclick="promptThemBan()">
+                        <i class="fa fa-plus"></i> Thêm Bàn Mới
+                    </button>
+                    <a href="/Auth/Logout" style="background-color: #e74a3b; color: white; border: none; padding: 8px 16px; border-radius: 10px; font-weight: bold; font-size: 0.9rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; box-shadow: 0 4px 10px rgba(231, 74, 59, 0.2);">
+                        <i class="fa fa-sign-out-alt"></i> Đăng Xuất
+                    </a>
+                </div>
+            </div>
+
+            <div class="tables-grid">
+                @foreach (var b in Model)
+                {
+                    string statusClass = "";
+                    string statusText = "";
+
+                    if (b.TrangThai == "Trong") { statusClass = "status-free"; statusText = "Sẵn sàng"; }
+                    else if (b.TrangThai == "DangPhucVu") { statusClass = "status-busy"; statusText = "Đang dùng"; }
+                    else if (b.TrangThai == "Cho") { statusClass = "status-waiting"; statusText = "Đang chờ dọn"; }
+
+                    string selectedClass = (ViewBag.SelectedBan == b.MaBan) ? "selected" : "";
+
+                    <div class="table-card @selectedClass" id="table-@b.MaBan" onclick="selectTable(@b.MaBan)">
+                        <div class="table-actions">
+                            <button class="btn-action-small btn-edit" onclick="event.stopPropagation(); promptSuaBan(@b.MaBan, '@b.TenBan')" title="Đổi tên bàn">
+                                <i class="fa fa-pen"></i>
+                            </button>
+                            <button class="btn-action-small btn-delete" onclick="event.stopPropagation(); promptXoaBan(@b.MaBan, '@b.TenBan')" title="Xóa bàn này">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="table-name">@b.TenBan</div>
+                        <div class="@statusClass status-label">@statusText</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="order-sidebar">
+            <div id="orderPanelContainer">
+                @await Html.PartialAsync("_OrderPartial", (DonHang)ViewBag.Don)
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    let selectedBanId = @(ViewBag.SelectedBan ?? 0);
+
+    function selectTable(id) {
+    selectedBanId = id;
+    $(".table-card").removeClass("selected");
+    $("#table-" + id).addClass("selected");
+
+    $.get("/BoiBan/GetOrderPartial", { banId: id }, function (data) {
+    $("#orderPanelContainer").html(data);
+    window.history.pushState({}, '', '/BoiBan/Index?banId=' + id);
+    });
+    }
+
+    function goDatMon() {
+    if (selectedBanId === 0) {
+    Swal.fire('Chú ý', 'Vui lòng chọn bàn trước!', 'warning');
+    return;
+    }
+    window.location.href = "/BoiBan/DatMon?banId=" + selectedBanId;
+    }
+
+    function thanhToan() {
+    if (selectedBanId === 0) return;
+    Swal.fire({
+    title: 'Xác nhận tính tiền?',
+    text: "Bàn sẽ chuyển sang trạng thái CHỜ DỌN.",
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Đồng ý',
+    cancelButtonText: 'Hủy'
+    }).then((result) => {
+    if (result.isConfirmed) {
+    $.post("/BoiBan/ThanhToan", { banId: selectedBanId }, function (res) {
+    if (res.success) {
+    Swal.fire('Thành công', res.message, 'success').then(() => { location.reload(); });
+    }
+    });
+    }
+    });
+    }
+
+    function xacNhanDaDon(id) {
+    Swal.fire({
+    title: 'Xác nhận dọn bàn?',
+    text: "Hệ thống sẽ dọn sạch hóa đơn và chuyển bàn về trạng thái SẴN SÀNG.",
+    icon: 'info',
+    showCancelButton: true,
+    confirmButtonColor: '#4e73df',
+    confirmButtonText: 'Đã dọn xong',
+    cancelButtonText: 'Hủy'
+    }).then((result) => {
+    if (result.isConfirmed) {
+    $.post("/BoiBan/XacNhanDon", { banId: id }, function (res) {
+    if (res.success) {
+    Swal.fire('Thành công', res.message, 'success').then(() => { location.reload(); });
+    }
+    });
+    }
+    });
+    }
+
+    function bungMonRaBan(maDon, maMon) {
+    $.post('/BoiBan/BungMonRaBan', { maDonHang: maDon, maMon: maMon }, function(res) {
+    if(res.success) {
+    $.get("/BoiBan/GetOrderPartial", { banId: selectedBanId }, function (data) {
+    $("#orderPanelContainer").html(data);
+    });
+    }
+    });
+    }
+
+    function promptThemBan() {
+    Swal.fire({
+    title: 'Thêm Bàn Mới',
+    input: 'text',
+    inputPlaceholder: 'Nhập tên bàn...',
+    showCancelButton: true,
+    confirmButtonText: 'Thêm',
+    cancelButtonText: 'Hủy',
+    inputValidator: (value) => {
+    if (!value) return 'Bạn cần nhập tên bàn!';
+    }
+    }).then((result) => {
+    if (result.isConfirmed) {
+    $.post('/BoiBan/ThemBan', { tenBan: result.value }, function(res) {
+    if(res.success) { Swal.fire('Thành công!', res.message, 'success').then(() => location.reload()); }
+    else { Swal.fire('Lỗi!', res.message, 'error'); }
+    });
+    }
+    });
+    }
+
+    function promptSuaBan(maBan, tenBanCu) {
+    Swal.fire({
+    title: 'Sửa Tên Bàn',
+    input: 'text',
+    inputValue: tenBanCu,
+    showCancelButton: true,
+    confirmButtonText: 'Lưu',
+    cancelButtonText: 'Hủy',
+    inputValidator: (value) => {
+    if (!value) return 'Tên bàn không được để trống!';
+    }
+    }).then((result) => {
+    if (result.isConfirmed) {
+    $.post('/BoiBan/SuaBan', { maBan: maBan, tenBanMoi: result.value }, function(res) {
+    if(res.success) { Swal.fire('Thành công!', res.message, 'success').then(() => location.reload()); }
+    else { Swal.fire('Lỗi!', res.message, 'error'); }
+    });
+    }
+    });
+    }
+
+    function promptXoaBan(maBan, tenBan) {
+    Swal.fire({
+    title: 'Bạn chắc chắn chứ?',
+    text: `Bạn sắp xóa hoàn toàn [${tenBan}] khỏi sơ đồ!`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#e74a3b',
+    confirmButtonText: 'Xóa luôn',
+    cancelButtonText: 'Hủy'
+    }).then((result) => {
+    if (result.isConfirmed) {
+    $.post('/BoiBan/XoaBan', { maBan: maBan }, function(res) {
+    if(res.success) { Swal.fire('Đã xóa!', res.message, 'success').then(() => location.reload()); }
+    else { Swal.fire('Không thể xóa!', res.message, 'error'); }
+    });
+    }
+    });
+    }
+    // RADAR ĐÃ ĐƯỢC NÂNG CẤP: VỪA QUÉT MÀU, VỪA ĐẾM SỐ
+    setInterval(function() {
+    if (selectedBanId > 0) {
+    $.get("/BoiBan/GetOrderPartial", { banId: selectedBanId }, function (data) {
+    $("#orderPanelContainer").html(data);
+    });
+    }
+
+    $.get("/BoiBan/GetDanhSachBanCoMonXong", function (banIds) {
+    $(".status-label").removeClass("alert-black-text");
+
+    // 1. Cập nhật con số lên thẻ Đen trên cùng
+    if (banIds && banIds.length > 0) {
+    $("#soBanCoMonXong").text(banIds.length);
+
+    // 2. Gắn màu đen cho các bàn có món
+    banIds.forEach(function(id) {
+    $("#table-" + id + " .status-label").addClass("alert-black-text");
+    });
+    } else {
+    $("#soBanCoMonXong").text("0");
+    }
+    });
+    }, 3000);
+</script>

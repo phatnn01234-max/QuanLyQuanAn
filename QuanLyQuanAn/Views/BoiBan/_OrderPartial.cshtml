@@ -1,0 +1,129 @@
+﻿@model DonHang
+
+@if (Model == null)
+{
+    <div style="text-align: center; color: #999; padding: 40px 0;">
+        <i class="fa fa-receipt" style="font-size: 3rem; margin-bottom: 10px;"></i>
+        @if (ViewBag.SelectedBan != null && ViewBag.SelectedBan > 0)
+        {
+            <p>Chưa có đơn hàng nào cho Bàn @ViewBag.SelectedBan.</p>
+            if (ViewBag.TrangThaiBan == "Trong")
+            {
+                <div style="display: flex; justify-content: center; margin-top: 30px;">
+                    <button onclick="goDatMon()" style="padding: 12px 25px; border: none; border-radius: 10px; color: white; font-weight: bold; background: linear-gradient(135deg, #f39c12, #e67e22); cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);">
+                        <i class="fa fa-plus"></i> Bắt Đầu Đặt Món
+                    </button>
+                </div>
+            }
+        }
+        else
+        {
+            <p>Vui lòng chọn một bàn để xem</p>
+        }
+    </div>
+}
+else
+{
+    string statusDon = ViewBag.TrangThaiBan == "Cho" ? "ĐÃ THANH TOÁN" : "ĐANG PHỤC VỤ";
+    string statusBg = ViewBag.TrangThaiBan == "Cho" ? "#858796" : "#1cc88a";
+
+    <div style="background: #f8f9fc; padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+        <h4 style="border-bottom: 2px solid #e3e6f0; padding-bottom: 12px; margin-top: 0; color: #1e293b; font-weight: 800;">
+            <i class="fa fa-file-invoice" style="color: #d4af37;"></i> THÔNG TIN ĐƠN HÀNG
+        </h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.9rem; margin-top: 15px;">
+            <div><b style="color: #64748b;">Mã Đơn:</b> <span style="font-weight: 600;">#@Model.MaDonHang</span></div>
+            <div><b style="color: #64748b;">Bàn:</b> <span style="font-weight: 600;">@(Model.Ban?.TenBan ?? ViewBag.SelectedBan.ToString())</span></div>
+            <div><b style="color: #64748b;">Giờ vào:</b> <span style="font-weight: 600;">@Model.NgayGioDatHang.ToString("HH:mm")</span></div>
+            <div><b style="color: #64748b;">Ngày lập:</b> <span style="font-weight: 600;">@Model.NgayGioDatHang.ToString("dd/MM/yyyy")</span></div>
+            <div style="grid-column: span 2; display: flex; align-items: center; gap: 10px;">
+                <b style="color: #64748b;">Trạng thái đơn:</b>
+                <span style="background: @statusBg; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.5px;">
+                    @statusDon
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <h4 style="border-bottom: 2px solid #e3e6f0; padding-bottom: 12px; color: #1e293b; font-weight: 800;">
+        <i class="fa fa-list-ul" style="color: #d4af37;"></i> CHI TIẾT MÓN ĐẶT
+    </h4>
+
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-top: 15px;">
+        <thead>
+            <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                <th style="text-align: left; padding-bottom: 12px;">Tên Món</th>
+                <th style="text-align: center; padding-bottom: 12px;">SL</th>
+                <th style="text-align: right; padding-bottom: 12px;">Thành Tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                bool coMonNaoXongKhong = false;
+            }
+            @foreach (var ct in Model.ChiTietDonHangs)
+            {
+                string badgeHtml = "";
+
+                if (ct.TrangThai == "Xong")
+                {
+                    coMonNaoXongKhong = true;
+                    // FIX MÀU TẠI ĐÂY: Thêm CSS nội tuyến nền đen, chữ vàng, bo góc để giống các nút bên dưới
+                    badgeHtml = $"<span onclick='bungMonRaBan({Model.MaDonHang}, {ct.MaMon})' style='background: #111827; color: #fbbf24; padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-block; box-shadow: 0 3px 6px rgba(0,0,0,0.15);' title='Bấm để xác nhận đã mang ra bàn'><i class='fa fa-bell'></i> Đã xong (Click!)</span>";
+                }
+                else if (ct.TrangThai == "DaPhucVu")
+                {
+                    badgeHtml = "<span style='background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 5px; font-size: 0.75rem; font-weight: 700;'><i class='fa fa-check'></i> Đã bưng</span>";
+                }
+                else if (ct.TrangThai == "DangLam")
+                {
+                    badgeHtml = "<span style='background: #e4e8fc; color: #4e73df; padding: 3px 8px; border-radius: 5px; font-size: 0.75rem; font-weight: 700;'><i class='fa fa-fire'></i> Bếp đang nấu</span>";
+                }
+                else
+                {
+                    badgeHtml = "<span style='background: #fce4e4; color: #c0392b; padding: 3px 8px; border-radius: 5px; font-size: 0.75rem; font-weight: 700;'><i class='fa fa-clock'></i> Chờ bếp nấu</span>";
+                }
+
+                <tr style="border-bottom: 1px dashed #e2e8f0;">
+                    <td style="padding: 15px 0;">
+                        <div style="font-weight: bold; color: #1e293b; margin-bottom: 8px;">@(ct.MonAn?.TenMon ?? "Món ?")</div>
+                        <div>@Html.Raw(badgeHtml)</div>
+                    </td>
+                    <td style="text-align: center; color: #d4af37; font-weight: 900; font-size: 1.1rem;">x@(ct.SoLuong)</td>
+                    <td style="text-align: right; font-weight: 800; color: #334155;">@(string.Format("{0:N0}đ", ct.SoLuong * ct.DonGia))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div style="background: #1a1c23; color: white; padding: 20px 25px; border-radius: 12px; margin-top: 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 5px 15px rgba(0,0,0,0.2);">
+        <div style="font-size: 1rem; text-transform: uppercase; letter-spacing: 1.5px; color: #94a3b8;">Tổng tiền:</div>
+        <div style="font-size: 1.6rem; font-weight: 900; color: #d4af37;">@(string.Format("{0:N0}đ", Model.TongTien))</div>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+        @if (ViewBag.TrangThaiBan == "Cho")
+        {
+            <button onclick="xacNhanDaDon(@Model.MaBan)" style="flex: 1; font-size: 1.1rem; padding: 15px; border: none; border-radius: 10px; color: white; font-weight: bold; background: linear-gradient(45deg, #f6c23e, #dda20a); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(246, 194, 62, 0.3);">
+                <i class="fa fa-broom"></i> Xác Nhận Đã Dọn Bàn
+            </button>
+        }
+        else
+        {
+            <button onclick="goDatMon()" style="flex: 1; padding: 12px; border: none; border-radius: 10px; color: white; font-weight: bold; background: linear-gradient(45deg, #4e73df, #224abe); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(78, 115, 223, 0.3);">
+                <i class="fa fa-plus"></i> Đặt Thêm Món
+            </button>
+            <button onclick="thanhToan()" style="flex: 1; padding: 12px; border: none; border-radius: 10px; color: white; font-weight: bold; background: linear-gradient(45deg, #1cc88a, #13855c); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 10px rgba(28, 200, 138, 0.3);">
+                <i class="fa fa-money-bill"></i> Tính Tiền
+            </button>
+        }
+    </div>
+
+    <script>
+        if (@(coMonNaoXongKhong.ToString().ToLower())) {
+            $("#table-@Model.MaBan .status-label").addClass("alert-black-text");
+        } else {
+            $("#table-@Model.MaBan .status-label").removeClass("alert-black-text");
+        }
+    </script>
+}

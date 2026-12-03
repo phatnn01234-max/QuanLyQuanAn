@@ -1,0 +1,18 @@
+﻿<h2>Thời gian server:</h2>
+<div id="time">Đang tải...</div>
+
+<script>
+    console.log("JS RUNNING");
+
+    function loadTime() {
+        fetch('/Time/GetTime')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("time").innerHTML = data;
+                console.log("Updated:", data);
+            });
+    }
+
+    setInterval(loadTime, 1000);
+    loadTime();
+</script>

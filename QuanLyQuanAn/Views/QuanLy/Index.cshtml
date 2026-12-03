@@ -1,0 +1,531 @@
+﻿@{
+    ViewBag.Title = "Dashboard Quản Lý";
+    Layout = "_Layout";
+}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+    /* PHÁ VỠ GIỚI HẠN KHUNG TRẮNG */
+    .container {
+    max-width: 100% !important;
+    padding-left: 30px !important;
+    padding-right: 30px !important;
+    }
+
+    body {
+    background: #f8f9fa;
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    }
+
+    .container-dashboard {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 20px 0;
+    }
+
+    /* HEADER */
+    .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    }
+
+    .header-title h1 {
+    margin: 0;
+    font-size: 2rem;
+    color: #1a1c23;
+    font-weight: bold;
+    }
+
+    .header-title p {
+    margin: 5px 0 0 0;
+    color: #858796;
+    font-size: 0.95rem;
+    }
+
+    .header-actions {
+    display: flex;
+    gap: 15px;
+    align-items: center; /* Căn giữa các nút */
+    }
+
+    .btn-action {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    font-size: 0.9rem;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    }
+
+    .btn-export {
+    background: white;
+    border: 1px solid #d1d3e2;
+    color: #5a5c69;
+    text-decoration: none;
+    }
+
+    .btn-export:hover {
+    background: #f8f9fc;
+    }
+
+    .btn-detail {
+    background: #f38020;
+    color: white;
+    }
+
+    .btn-detail:hover {
+    background: #e06c10;
+    }
+
+    /* Nút đăng xuất riêng biệt */
+    .btn-logout {
+    background: #e74a3b;
+    color: white;
+    text-decoration: none;
+    }
+
+    .btn-logout:hover {
+    background: #be2617;
+    box-shadow: 0 4px 10px rgba(231, 74, 59, 0.2);
+    }
+
+    /* BỘ LỌC TOÀN CỤC */
+    .global-filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    align-items: center;
+    }
+
+    .filter-input {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #d1d3e2;
+    font-family: inherit;
+    font-weight: bold;
+    color: #495057;
+    outline: none;
+    background: #ffffff;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .filter-input:focus {
+    border-color: #f38020;
+    box-shadow: 0 0 0 3px rgba(243,128,32,0.1);
+    }
+
+    /* 3 THẺ THỐNG KÊ */
+    .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+    }
+
+    .stat-card {
+    padding: 25px;
+    border-radius: 15px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 160px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .bg-orange {
+    background: linear-gradient(135deg, #f38020, #e06c10);
+    }
+
+    .bg-blue {
+    background: linear-gradient(135deg, #4e73df, #224abe);
+    }
+
+    .bg-purple {
+    background: linear-gradient(135deg, #9b59b6, #7d3c98);
+    }
+
+    .stat-icon {
+    width: 45px;
+    height: 45px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    }
+
+    .stat-info {
+    margin-top: auto;
+    }
+
+    .stat-title {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 5px;
+    }
+
+    .stat-value {
+    font-size: 2.2rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+    }
+
+    .stat-sub {
+    font-size: 0.75rem;
+    opacity: 0.8;
+    }
+
+    /* KHU VỰC BIỂU ĐỒ */
+    .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    }
+
+    .chart-box {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    border: 1px solid #eaecf4;
+    display: flex;
+    flex-direction: column;
+    }
+
+    .chart-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eaecf4;
+    padding-bottom: 15px;
+    }
+
+    .chart-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #3a3b45;
+    margin: 0;
+    }
+
+    .canvas-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+    flex-grow: 1;
+    }
+</style>
+
+<div class="container-dashboard">
+    <div class="dashboard-header">
+        <div class="header-title">
+            <h1>Dashboard Quản Lý</h1>
+            <p>Tổng quan hoạt động kinh doanh</p>
+        </div>
+
+        <div class="header-actions">
+            <a href="/QuanLy/QuanLyDonHang" class="btn-action btn-export"><i class="fa fa-list"></i> Quản Lý Đơn Hàng</a>
+
+            <button class="btn-action btn-detail"><i class="fa fa-chart-pie"></i> Xem Chi Tiết</button>
+
+            <a href="/Auth/Logout" class="btn-action btn-logout">
+                <i class="fa fa-sign-out-alt"></i> Đăng Xuất
+            </a>
+        </div>
+    </div>
+
+    <div class="global-filters">
+        <select id="loaiThongKe" class="filter-input" onchange="capNhatBieuDo()">
+            <option value="ngay">Theo Ngày (7 Ngày)</option>
+            <option value="thang">Theo Tháng (7 Tháng)</option>
+            <option value="nam">Theo Năm (7 Năm)</option>
+        </select>
+        <input type="date" id="chonNgayLich" class="filter-input" value="@DateTime.Now.ToString("yyyy-MM-dd")" onchange="capNhatBieuDo()">
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card bg-orange">
+            <div class="stat-icon"><i class="fa-solid fa-dollar-sign"></i></div>
+            <div class="stat-info">
+                <div class="stat-title">Tổng Doanh Thu</div>
+                <div class="stat-value" id="cardTongDoanhThu">@ViewBag.TongDoanhThuStr</div>
+                <div class="stat-sub" id="subTitle1">Khoảng thời gian đang chọn</div>
+            </div>
+        </div>
+
+        <div class="stat-card bg-blue">
+            <div class="stat-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+            <div class="stat-info">
+                <div class="stat-title">Đơn Hàng</div>
+                <div class="stat-value" id="cardTongDonHang">@ViewBag.DonHang</div>
+                <div class="stat-sub" id="subTitle2">Khoảng thời gian đang chọn</div>
+            </div>
+        </div>
+
+        <div class="stat-card bg-purple">
+            <div class="stat-icon"><i class="fa-solid fa-utensils"></i></div>
+            <div class="stat-info">
+                <div class="stat-title">Giá Trị TB/Đơn</div>
+                <div class="stat-value" id="cardGiaTriTB">@ViewBag.GiaTriTBStr</div>
+                <div class="stat-sub" id="subTitle3">Khoảng thời gian đang chọn</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-box">
+            <div class="chart-header-row">
+                <h3 class="chart-title">Biểu Đồ Doanh Thu</h3>
+                <select id="loaiBieuDo" class="filter-input" onchange="doiLoaiBieuDo()" style="font-size: 0.85rem;">
+                    <option value="bar">Biểu đồ Cột (Bar)</option>
+                    <option value="line">Biểu đồ Đường (Line)</option>
+                </select>
+            </div>
+            <div class="canvas-container">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <div class="chart-header-row">
+                <h3 class="chart-title">Món Bán Chạy</h3>
+            </div>
+            <div class="canvas-container">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    Chart.register(ChartDataLabels);
+
+    let myMainChart;
+    let myPieChart; // Thêm biến lưu biểu đồ tròn
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+    // --- 1. KHỞI TẠO BIỂU ĐỒ CHÍNH (MẶC ĐỊNH LÀ CỘT) ---
+    const mainCtx = document.getElementById('mainChart').getContext('2d');
+    myMainChart = new Chart(mainCtx, {
+    type: 'bar',
+    data: {
+    labels: [@Html.Raw(ViewBag.LabelsNgay)],
+    datasets: [{
+    type: 'bar', // BẮT BUỘC CÓ DÒNG NÀY ĐỂ SAU NÀY ĐỔI SANG LINE KHÔNG BỊ LỖI
+    data: [@ViewBag.DataDoanhThu],
+    backgroundColor: '#f38020',
+    borderRadius: 4,
+    barPercentage: 0.6,
+    borderWidth: 0,
+    borderColor: 'transparent'
+    }]
+    },
+    options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+    legend: { display: false },
+    datalabels: {
+    anchor: 'end', align: 'top', color: '#f38020',
+    font: { weight: 'bold', size: 12 },
+    formatter: function(value) {
+    if(value == 0) return '';
+    if(value >= 1000000) return (value / 1000000).toFixed(1) + 'M';
+    return (value / 1000).toFixed(0) + 'K';
+    }
+    }
+    },
+    scales: {
+    y: {
+    beginAtZero: true, grace: '15%',
+    grid: { borderDash: [5, 5], color: '#eaecf4' },
+    ticks: {
+    color: '#858796',
+    callback: function(value) { return value >= 1000000 ? (value/1000000) + 'M' : value; }
+    }
+    },
+    x: { grid: { display: false }, ticks: { color: '#858796', font: { weight: 'bold' } } }
+    }
+    }
+    });
+
+    // --- 2. KHỞI TẠO BIỂU ĐỒ TRÒN ---
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    myPieChart = new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+    labels: [@Html.Raw(ViewBag.LabelsMon)],
+    datasets: [{
+    data: [@ViewBag.DataMon],
+    backgroundColor: ['#f38020', '#4e73df', '#1cc88a', '#e74a3b', '#f6c23e'],
+    borderWidth: 2, borderColor: '#ffffff'
+    }]
+    },
+    options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+    legend: { position: 'bottom', labels: { boxWidth: 12, color: '#858796' } },
+    datalabels: {
+    color: '#fff', font: { weight: 'bold', size: 13 },
+    formatter: (value, ctx) => {
+    let sum = 0;
+    let dataArr = ctx.chart.data.datasets[0].data;
+    dataArr.map(data => { sum += data; });
+    if(sum === 0) return "";
+    return (value * 100 / sum).toFixed(0) + "%";
+    }
+    }
+    }
+    }
+    });
+
+    // Load dữ liệu lần đầu tiên khi vào trang
+    capNhatBieuDo();
+    });
+
+    // --- 3. HÀM CHUYỂN ĐỔI BIỂU ĐỒ (CỘT <-> ĐƯỜNG) ---
+    function doiLoaiBieuDo() {
+    let selectedType = document.getElementById('loaiBieuDo').value;
+    let dataset = myMainChart.data.datasets[0];
+
+    // Đổi loại trực tiếp trong Dataset
+    dataset.type = selectedType;
+
+    if (selectedType === 'line') {
+    dataset.tension = 0.4; // Uốn cong mượt
+    dataset.fill = true; // Đổ nền màu mờ
+    dataset.borderColor = '#f38020'; // Màu viền
+    dataset.backgroundColor = 'rgba(243, 128, 32, 0.2)'; // Nền cam mờ
+    dataset.borderWidth = 3;
+    dataset.pointBackgroundColor = '#ffffff';
+    dataset.pointBorderColor = '#f38020';
+    dataset.pointBorderWidth = 2;
+    dataset.pointRadius = 4;
+    dataset.pointHoverRadius = 6;
+    } else {
+    // Trả lại cấu hình Cột (Bar)
+    dataset.borderColor = 'transparent';
+    dataset.borderWidth = 0;
+    dataset.fill = false;
+    }
+
+    // Ép biểu đồ vẽ lại
+    myMainChart.update();
+    capNhatBieuDo();
+    }
+
+    // --- 4. HÀM GỌI API & CẬP NHẬT GIAO DIỆN CHÍNH ---
+    function capNhatBieuDo() {
+    let loai = document.getElementById('loaiThongKe').value;
+    let ngayChon = document.getElementById('chonNgayLich').value;
+    let loaiBieuDo = document.getElementById('loaiBieuDo').value;
+
+    // Đổi chữ phụ đề
+    let textTime = (loai === 'ngay') ? 'Dữ liệu 7 ngày qua' : (loai === 'thang') ? 'Dữ liệu 7 tháng qua' : 'Dữ liệu 7 năm qua';
+    document.getElementById('subTitle1').innerText = textTime;
+    document.getElementById('subTitle2').innerText = textTime;
+    document.getElementById('subTitle3').innerText = textTime;
+
+    // AJAX 1: Lấy dữ liệu cho Biểu Đồ Cột & 3 Thẻ
+    $.ajax({
+    url: '/QuanLy/GetDoanhThuTheoThoiGian',
+    type: 'GET',
+    data: { loaiThongKe: loai, ngay: ngayChon },
+    success: function (res) {
+    if(res.success) {
+
+    // Lật ngược ngày tháng cho trục X
+    if (loai === 'ngay') {
+    res.labels = res.labels.map(label => {
+    let p = label.split('/');
+    return p.length === 2 ? p[1] + '/' + p[0] : label;
+    });
+    }
+
+    myMainChart.data.labels = res.labels;
+    myMainChart.data.datasets[0].data = res.data;
+
+    let dataset = myMainChart.data.datasets[0];
+
+    // LOGIC TÔ MÀU CHUẨN
+    if (loaiBieuDo === 'bar') {
+    let ymd = ngayChon.split('-');
+    let targetNgay = ymd[1] + '/' + ymd[2];
+
+    dataset.backgroundColor = res.labels.map(label => {
+    let isSelected = false;
+    if (loai === 'ngay' && label === targetNgay) isSelected = true;
+    else if (loai === 'thang' && label.includes(ymd[1])) isSelected = true;
+    else if (loai === 'nam' && label.includes(ymd[0])) isSelected = true;
+    return isSelected ? '#f38020' : '#e2e8f0'; // Trúng tô cam, trượt tô xám
+    });
+
+    // Nếu không trúng cột nào thì tô cam cái cột ở giữa
+    if (!dataset.backgroundColor.includes('#f38020')) {
+    let midIndex = Math.floor(res.labels.length / 2);
+    dataset.backgroundColor[midIndex] = '#f38020';
+    }
+    } else {
+    // Nếu là Line chart thì tô nền cam mờ mờ
+    dataset.backgroundColor = 'rgba(243, 128, 32, 0.2)';
+    }
+
+    myMainChart.update();
+
+    // CẬP NHẬT 3 THẺ TRÊN CÙNG
+    document.getElementById('cardTongDoanhThu').innerText = res.tongDoanhThuStr;
+    document.getElementById('cardTongDonHang').innerText = res.tongDonHangStr;
+    document.getElementById('cardGiaTriTB').innerText = res.giaTriTBStr;
+    }
+    }
+    });
+
+    // ==========================================
+    // AJAX 2: THÊM MỚI ĐỂ LẤY DỮ LIỆU BIỂU ĐỒ TRÒN
+    // ==========================================
+    // Ánh xạ tham số 'loai' sang định dạng của API mới (7day, 1month, 1year)
+    let periodParam = "7day";
+    if (loai === "thang") periodParam = "1month";
+    if (loai === "nam") periodParam = "1year";
+
+    $.ajax({
+    url: '/QuanLy/GetMonBanChayTheoThoiGian',
+    type: 'GET',
+    data: { period: periodParam },
+    success: function (resPie) {
+    if(resPie.success) {
+    // Đổ dữ liệu TẤT CẢ các món ăn vào biểu đồ tròn
+    myPieChart.data.labels = resPie.labels;
+    myPieChart.data.datasets[0].data = resPie.data;
+
+    // Tạo ra một mảng màu ngẫu nhiên (dựa trên dải màu chuẩn) nếu số lượng món lớn
+    let baseColors = ['#f38020', '#4e73df', '#1cc88a', '#e74a3b', '#f6c23e', '#36b9cc', '#858796', '#5a5c69'];
+    let bgColors = [];
+    for(let i = 0; i < resPie.labels.length; i++) {
+    // Lặp lại mảng màu nếu số món nhiều hơn 8 màu cơ bản
+    bgColors.push(baseColors[i % baseColors.length]);
+    }
+    myPieChart.data.datasets[0].backgroundColor = bgColors;
+
+    // Ép biểu đồ tròn vẽ lại với data mới
+    myPieChart.update();
+    }
+    }
+    });
+    }
+</script>

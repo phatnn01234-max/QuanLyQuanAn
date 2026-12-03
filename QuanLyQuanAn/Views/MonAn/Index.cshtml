@@ -1,0 +1,279 @@
+﻿@model List<MonAn>
+
+@{
+    ViewBag.Title = "Quản Lý Món Ăn";
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+    /* PHÁ VỠ GIỚI HẠN KHUNG TRẮNG CỦA FILE _LAYOUT MẶC ĐỊNH */
+    .container {
+        max-width: 100% !important;
+        padding-left: 30px !important;
+        padding-right: 30px !important;
+    }
+
+    body {
+        background: #f5f6fa;
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+    }
+
+    /* --- CÁC THIẾT KẾ CŨ CỦA BẠN ĐƯỢC GIỮ NGUYÊN --- */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-top: 10px;
+    }
+
+    /* BOX CHỨA CÁC NÚT BẤM BÊN PHẢI */
+    .header-actions {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .btn-add {
+        background: #ff6b00;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,107,0,0.3);
+            color: white;
+        }
+
+    /* NÚT QUAY LẠI MỚI THÊM */
+    .btn-back {
+        background: #858796;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-family: inherit;
+    }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(133,135,150,0.3);
+            color: white;
+        }
+
+    .search-box {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 15px;
+    }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            outline: none;
+            transition: 0.3s;
+        }
+
+            .search-box input:focus {
+                border-color: #ff6b00;
+                box-shadow: 0 0 0 3px rgba(255,107,0,0.1);
+            }
+
+    .filter button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+        font-weight: bold;
+        color: #555;
+        border: 1px solid #ddd;
+        transition: 0.2s;
+    }
+
+        .filter button.active {
+            background: #ff6b00;
+            color: white;
+            border-color: transparent;
+        }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.04);
+        border: 1px solid #eaeaea;
+        transition: 0.3s;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .title {
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .price {
+        color: #ff6b00;
+        font-weight: bold;
+        font-size: 1.2rem;
+        float: right;
+    }
+
+    .desc {
+        font-size: 0.9rem;
+        color: #666;
+        margin: 5px 0 15px 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        border-top: 1px dashed #eee;
+        padding-top: 15px;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.2s;
+        text-align: center;
+        text-decoration: none;
+    }
+
+        .btn:hover {
+            opacity: 0.9;
+            color: white;
+        }
+
+    .edit {
+        background: #3498db;
+        color: white;
+    }
+
+    .delete {
+        background: #e74c3c;
+        color: white;
+    }
+</style>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h2>Quản Lý Món Ăn</h2>
+            <p>Quản lý danh sách món ăn</p>
+        </div>
+
+        <div class="header-actions">
+            <a href="/Bep/Index" class="btn-back">
+                <i class="fa fa-arrow-left"></i> Về Trang Bếp
+            </a>
+
+            <a href="/MonAn/Create" class="btn-add">
+                <i class="fa fa-plus"></i> Thêm Món
+            </a>
+        </div>
+    </div>
+
+    <form method="get" id="searchForm">
+        <div class="search-box">
+            <input type="text" name="search"
+                   placeholder="Tìm kiếm món ăn..."
+                   value="@Context.Request.Query["search"]" />
+
+            <div class="filter">
+                <button type="submit" name="category" value="all"
+                        class="@(Context.Request.Query["category"] == "all" ? "active" : "")">
+                    Tất cả
+                </button>
+
+                <button type="submit" name="category" value="MonChinh"
+                        class="@(Context.Request.Query["category"] == "MonChinh" ? "active" : "")">
+                    Món chính
+                </button>
+
+                <button type="submit" name="category" value="DoUong"
+                        class="@(Context.Request.Query["category"] == "DoUong" ? "active" : "")">
+                    Đồ uống
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <div class="grid">
+        @foreach (var item in Model)
+        {
+            <div class="card">
+                <img src="/images/monan/@(item.MaMon).jpg" />
+
+                <div class="card-body">
+                    <div>
+                        <span class="title">@item.TenMon</span>
+                        <span class="price">@item.Gia.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="desc">Món ăn ngon đặc biệt</div>
+
+                    <div class="actions">
+                        <a href="/MonAn/Edit/@item.MaMon" class="btn edit">
+                            <i class="fa fa-pen"></i> Sửa
+                        </a>
+
+                        <a href="/MonAn/Delete/@item.MaMon" class="btn delete">
+                            <i class="fa fa-trash"></i> Xóa
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

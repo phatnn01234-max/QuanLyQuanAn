@@ -1,0 +1,103 @@
+﻿@{
+    ViewBag.Title = "Thêm Món";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    .form-container {
+        width: 400px;
+        margin: 50px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* KHUNG CHỨA TIÊU ĐỀ VÀ NÚT QUAY LẠI */
+    .header-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+        .header-title h2 {
+            margin: 0;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+    /* NÚT QUAY LẠI (TRÒN) */
+    .btn-icon-back {
+        background: #f1f3f5;
+        color: #495057;
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .btn-icon-back:hover {
+            background: #e2e6ea;
+            color: #ff6b00; /* Hiệu ứng đổi màu cam khi di chuột */
+        }
+
+    /* Ô NHẬP LIỆU */
+    input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        box-sizing: border-box; /* Rất quan trọng: Chống tràn khung */
+        outline: none;
+        transition: 0.2s;
+    }
+
+        input:focus {
+            border-color: #ff6b00;
+            box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+        }
+
+    /* NÚT THÊM */
+    .btn-submit {
+        width: 100%;
+        padding: 12px;
+        background: #ff6b00;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 1rem;
+        cursor: pointer;
+        margin-top: 15px;
+        transition: background 0.2s;
+    }
+
+        .btn-submit:hover {
+            background: #e66000;
+        }
+</style>
+
+<div class="form-container">
+
+    <div class="header-title">
+        <button type="button" class="btn-icon-back" onclick="history.back()" title="Quay lại danh sách">
+            <i class="fa fa-arrow-left"></i>
+        </button>
+        <h2>Thêm món</h2>
+    </div>
+
+    <form method="post">
+        <input name="TenMon" type="text" placeholder="Tên món" required />
+        <input name="Gia" type="number" placeholder="Giá (VD: 50000)" required min="0" />
+        <button type="submit" class="btn-submit">Thêm</button>
+    </form>
+</div>

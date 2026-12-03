@@ -1,0 +1,107 @@
+﻿@model MonAn
+
+@{
+    ViewBag.Title = "Sửa Món Ăn";
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+    body {
+        background: #f5f6fa;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .form-container {
+        width: 450px;
+        margin: 50px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        margin-bottom: 15px;
+        color: #333;
+    }
+
+    label {
+        font-weight: 600;
+        color: #444;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0 15px 0;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        box-sizing: border-box; /* Bổ sung để khung nhập liệu không bị tràn viền */
+        outline: none;
+        transition: 0.2s;
+    }
+
+        input:focus, select:focus {
+            border-color: #ff6b00;
+            box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+        }
+
+    .btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: #ff6b00;
+        color: white;
+        font-weight: bold;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 5px;
+    }
+
+        .btn:hover {
+            background: #e66000;
+            transform: translateY(-2px);
+        }
+
+    .back {
+        display: block;
+        margin-top: 15px;
+        text-align: center;
+        text-decoration: none;
+        color: #666;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+        .back:hover {
+            color: #ff6b00; /* Hiệu ứng đổi màu cam khi rê chuột */
+        }
+</style>
+
+<div class="form-container">
+    <h2><i class="fa fa-pen"></i> Sửa Món Ăn</h2>
+
+    <form asp-action="Edit" method="post">
+
+        <input type="hidden" asp-for="MaMon" />
+
+        <label>Tên món</label>
+        <input asp-for="TenMon" required />
+
+        <label>Giá</label>
+        <input asp-for="Gia" type="number" min="0" required />
+
+        <label>Loại món</label>
+        <select asp-for="Loai">
+            <option value="MonChinh">Món chính</option>
+            <option value="DoUong">Đồ uống</option>
+        </select>
+
+        <button type="submit" class="btn">
+            <i class="fa fa-save"></i> Cập nhật
+        </button>
+    </form>
+
+    <a href="/MonAn/Index" class="back">← Quay lại</a>
+</div>
